@@ -259,6 +259,14 @@ footer .f-links button{background:none;border:0;padding:0;font:inherit;font-size
 .sym-wrap{display:flex;align-items:center;gap:8px}
 .tfl{font-family:var(--f-mono);font-size:11px;padding:2px 6px;border-radius:6px;background:var(--surface-2)}
 .sim{color:var(--muted);font-size:12px}
+.sim.live{color:var(--bull);display:inline-flex;align-items:center;gap:5px}
+.sim.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--bull);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.tape-head{flex-wrap:wrap;gap:8px}
+.segs{display:flex;gap:6px;flex-wrap:wrap}
+.arena-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.arena-bar .seg button{font-family:var(--f-body,inherit)}
+.arena-bar .src{font-size:12px;color:var(--muted)}
 .seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--surface-2);gap:2px}
 .seg button{border:0;background:none;padding:4px 10px;border-radius:7px;font-family:var(--f-mono);font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--bg);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.25)}
@@ -953,10 +961,10 @@ function viewHome(scrollTo){
       </div>
     </div>
     <div class="tape glass" id="heroChart">
-      <div class="tape-head"><div class="sym-wrap"><span class="sym">XAUUSD</span><span class="tfl" data-k="tf">M15</span><span class="sim">simulasi</span></div>
-        <div class="seg" role="group" aria-label="Pilih timeframe"><button type="button" data-tf="M15" aria-pressed="true">M15</button><button type="button" data-tf="H1" aria-pressed="false">H1</button><button type="button" data-tf="H4" aria-pressed="false">H4</button></div></div>
+      <div class="tape-head"><div class="sym-wrap"><span class="sym" data-k="sym">XAUUSD</span><span class="tfl" data-k="tf">M15</span><span class="sim" data-k="src">memuat harga…</span></div>
+        <div class="segs"><div class="seg" role="group" aria-label="Pilih pasar"><button type="button" data-sym="XAU" aria-pressed="true">Emas</button><button type="button" data-sym="BTC" aria-pressed="false">BTC</button></div><div class="seg" role="group" aria-label="Pilih timeframe"><button type="button" data-tf="M15" aria-pressed="true">M15</button><button type="button" data-tf="H1" aria-pressed="false">H1</button><button type="button" data-tf="H4" aria-pressed="false">H4</button></div></div></div>
       <div class="ohlc mono">O <b data-k="o">—</b> H <b data-k="h">—</b> L <b data-k="l">—</b> C <b data-k="c">—</b> <span data-k="chg"></span><span class="ema-key">— EMA 20</span></div>
-      <canvas aria-label="Chart candlestick XAUUSD simulasi. Arahkan kursor untuk melihat harga."></canvas>
+      <canvas aria-label="Chart candlestick harga emas dan Bitcoin. Arahkan kursor untuk melihat harga."></canvas>
       <div class="trade"><a class="sell" href="#arena">SELL<b data-k="bid">—</b></a><div class="last">Harga<b data-k="px">—</b></div><a class="buy" href="#arena">BUY<b data-k="ask">—</b></a></div>
     </div>
   </div></section>
@@ -971,8 +979,9 @@ function viewHome(scrollTo){
     <div class="tiers">${LEVELS.map(x=>tierCard(x,false)).join('')}</div>
     ${LEVELS.map(L=>`<div class="level" style="--c1:${L.c1}"><div class="level-tag">${badge(L,64,levelStat(L).complete)}<span class="num">${L.n} · ${L.name}</span><h3>${L.school}</h3><p>${L.tagline}</p><a class="lvl-link" href="#${L.slug}">${levelOpen(L)?'Masuk level →':lockIcon+' Terkunci'}</a></div><div class="mods ${L.mods.length===4?'n4':''}">${L.mods.map(modCard).join('')}</div></div>`).join('')}
     <section class="arena glass" id="arena">
-      <div class="arena-head"><div><div class="eyebrow">Arena latihan</div><h2>Tebak arah berikutnya</h2><p>Lihat chart, baca trennya, lalu pilih Buy atau Sell. ${12} candle berikutnya akan terbuka. Latih insting membaca struktur tanpa risiko uang.</p></div>
+      <div class="arena-head"><div><div class="eyebrow">Arena latihan</div><h2>Tebak arah berikutnya</h2><p>Lihat chart, baca trennya, lalu pilih Buy atau Sell. ${12} candle berikutnya akan terbuka. Latih insting membaca struktur tanpa risiko uang. Pilih <b>Chart real</b> untuk berlatih dengan potongan harga emas atau Bitcoin yang benar-benar terjadi.</p></div>
         <div class="arena-stats"><div><span>Benar</span><b data-k="score">0</b></div><div><span>Akurasi</span><b data-k="acc">–</b></div><div><span>Streak</span><b data-k="streak">0</b></div><div><span>Rekor</span><b data-k="best">0</b></div></div></div>
+      <div class="arena-bar"><div class="seg" role="group" aria-label="Pilih jenis soal"><button type="button" data-mode="latihan" aria-pressed="true">Soal latihan</button><button type="button" data-mode="real" aria-pressed="false">Chart real</button></div><div class="seg" role="group" aria-label="Pilih pasar" data-k="symseg" hidden><button type="button" data-sym="XAU" aria-pressed="true">Emas</button><button type="button" data-sym="BTC" aria-pressed="false">BTC</button></div><span class="src" data-k="src"></span></div>
       <canvas aria-label="Chart latihan"></canvas>
       <p class="drill-msg" data-k="msg"></p>
       <div class="why" data-k="why" hidden></div>
@@ -1198,47 +1207,112 @@ function paint(cv, bars, o) {
   return { cw };
 }
 
+/* ---------- Data harga real ----------
+   Sumber: data pasar publik Binance (gratis, tanpa API key, bisa dipanggil dari browser).
+   Emas memakai PAXG/USDT: token yang dijamin emas fisik, geraknya hampir sama dengan XAUUSD
+   tapi angkanya bisa beda beberapa dolar dari kutipan broker. Kalau data gagal dimuat,
+   chart kembali ke simulasi supaya halaman tidak kosong. */
+const MKT = {
+  XAU: { pair: "PAXGUSDT", name: "XAUUSD", label: "Emas", src: "harga real · PAXG ≈ emas", dp: 2, start: 2651.2, k: 1 },
+  BTC: { pair: "BTCUSDT", name: "BTCUSD", label: "Bitcoin", src: "harga real · BTC/USDT", dp: 0, start: 90000, k: 60 },
+};
+const TFI = { M15: "15m", H1: "1h", H4: "4h" };
+const KL_HOSTS = ["https://data-api.binance.vision", "https://api.binance.com"];
+async function klines(pair, interval, limit) {
+  let err;
+  for (const h of KL_HOSTS) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+    try {
+      const r = await fetch(`${h}/api/v3/klines?symbol=${pair}&interval=${interval}&limit=${limit}`, { signal: ctl.signal, cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      if (!Array.isArray(j) || !j.length) throw new Error("data kosong");
+      return j.map((k) => [+k[1], +k[2], +k[3], +k[4], +k[5], k[0]]);
+    } catch (e) { err = e; } finally { clearTimeout(t); }
+  }
+  throw err;
+}
+const fmtTime = (ms) => new Date(ms).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
 /* ---------- Chart hero ---------- */
 function mountChart(root) {
   const cv = root.querySelector("canvas");
   const TF = { M15: { seed: 7, vol: 1.5 }, H1: { seed: 23, vol: 3.2 }, H4: { seed: 51, vol: 6.5 } };
-  let tf = "M15", bars = [], cross = null, cw = 10, timer, r = rng(99);
+  let sym = "XAU", tf = "M15", bars = [], cross = null, cw = 10, timer, poll, live = false, req = 0, alive = true, r = rng(99);
   const q = (k) => root.querySelector(`[data-k="${k}"]`);
-  const load = () => { const c = TF[tf]; bars = genBars(c.seed, 160, 2651.2, c.vol, 0.02); };
+  const M = () => MKT[sym], dp = () => M().dp;
+  const setSrc = (txt, on) => { const e = q("src"); e.textContent = txt; e.classList.toggle("live", !!on); };
+  const simLoad = () => { const c = TF[tf]; bars = genBars(c.seed, 160, M().start, c.vol * M().k, 0.02); };
+  const stopTimers = () => { clearInterval(timer); clearInterval(poll); timer = poll = null; };
+  const startSim = () => {
+    live = false; simLoad(); setSrc("simulasi (harga real belum bisa dimuat)"); draw();
+    if (!reduced()) timer = setInterval(tick, 650);
+  };
+  const refresh = async () => {
+    if (document.hidden || !live) return;
+    const id = req;
+    try {
+      const k = await klines(M().pair, TFI[tf], 2);
+      if (id !== req || !alive || !bars.length) return;
+      const lastT = bars[bars.length - 1][5];
+      k.forEach((b) => {
+        if (b[5] === lastT) bars[bars.length - 1] = b;
+        else if (b[5] > lastT) { bars.push(b); bars.shift(); }
+      });
+      draw(); flash();
+    } catch (e) { /* coba lagi di putaran berikutnya */ }
+  };
+  const load = async () => {
+    stopTimers(); const id = ++req;
+    q("sym").textContent = M().name; setSrc("memuat harga…");
+    try {
+      const k = await klines(M().pair, TFI[tf], 160);
+      if (id !== req || !alive) return;
+      bars = k; live = true; setSrc(M().src, true); draw();
+      poll = setInterval(refresh, 5000);
+    } catch (e) {
+      if (id !== req || !alive) return;
+      startSim();
+    }
+  };
   const slots = () => Math.max(24, Math.min(bars.length, Math.floor((cv.clientWidth - 58) / 9)));
   const readout = (i) => {
     const s = bars.slice(-slots()); const b = s[i] || s[s.length - 1]; const prev = s[i >= 0 ? i - 1 : s.length - 2] || b;
-    const ch = b[3] - prev[3];
-    q("o").textContent = b[0].toFixed(2); q("h").textContent = b[1].toFixed(2); q("l").textContent = b[2].toFixed(2); q("c").textContent = b[3].toFixed(2);
-    const e = q("chg"); e.textContent = (ch >= 0 ? "+" : "") + ch.toFixed(2) + " (" + ((ch / prev[3]) * 100).toFixed(2) + "%)"; e.style.color = ch >= 0 ? "var(--bull)" : "var(--bear)";
-    const last = bars[bars.length - 1][3]; q("px").textContent = last.toFixed(2);
-    const sp = { M15: 0.18, H1: 0.18, H4: 0.18 }[tf];
-    q("bid").textContent = last.toFixed(2); q("ask").textContent = (last + sp).toFixed(2);
+    const ch = b[3] - prev[3], d = dp();
+    q("o").textContent = b[0].toFixed(d); q("h").textContent = b[1].toFixed(d); q("l").textContent = b[2].toFixed(d); q("c").textContent = b[3].toFixed(d);
+    const e = q("chg"); e.textContent = (ch >= 0 ? "+" : "") + ch.toFixed(d) + " (" + ((ch / prev[3]) * 100).toFixed(2) + "%)"; e.style.color = ch >= 0 ? "var(--bull)" : "var(--bear)";
+    const last = bars[bars.length - 1][3]; q("px").textContent = last.toFixed(d);
+    const sp = sym === "XAU" ? 0.18 : 1;
+    q("bid").textContent = last.toFixed(d); q("ask").textContent = (last + sp).toFixed(d);
   };
   const draw = () => {
+    if (!bars.length) return;
     const s = bars.slice(-slots());
-    cw = paint(cv, s, { axis: true, volume: true, ema: 20, lastLine: true, cross }).cw;
+    cw = paint(cv, s, { axis: true, volume: true, ema: 20, lastLine: true, cross, dp: dp() }).cw;
     readout(cross ? cross.i : -1);
   };
+  const flash = () => { const b = bars[bars.length - 1], p = q("px"); p.classList.remove("up", "dn"); void p.offsetWidth; p.classList.add(b[3] >= b[0] ? "up" : "dn"); };
   const tick = () => {
-    const b = bars[bars.length - 1], c = TF[tf];
-    b[3] += (r() - 0.49) * c.vol * 0.35; b[1] = Math.max(b[1], b[3]); b[2] = Math.min(b[2], b[3]); b[4] += r() * 0.05;
+    const b = bars[bars.length - 1], c = TF[tf], v = c.vol * M().k;
+    b[3] += (r() - 0.49) * v * 0.35; b[1] = Math.max(b[1], b[3]); b[2] = Math.min(b[2], b[3]); b[4] += r() * 0.05;
     if (r() < 0.1) { const o = b[3]; bars.push([o, o, o, o, 0.2]); bars.shift(); }
-    draw();
-    const p = q("px"); p.classList.remove("up", "dn"); void p.offsetWidth; p.classList.add(b[3] >= b[0] ? "up" : "dn");
+    draw(); flash();
   };
+  const group = (attr, val) => root.querySelectorAll(`[data-${attr}]`).forEach((b) => b.setAttribute("aria-pressed", b.dataset[attr] === val ? "true" : "false"));
   root.querySelectorAll("[data-tf]").forEach((btn) => btn.addEventListener("click", () => {
-    tf = btn.dataset.tf; root.querySelectorAll("[data-tf]").forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
-    q("tf").textContent = tf; load(); draw();
+    tf = btn.dataset.tf; group("tf", tf); q("tf").textContent = tf; load();
+  }));
+  root.querySelectorAll("[data-sym]").forEach((btn) => btn.addEventListener("click", () => {
+    sym = btn.dataset.sym; group("sym", sym); load();
   }));
   const move = (e) => { const rc = cv.getBoundingClientRect(); const i = Math.floor((e.clientX - rc.left) / cw); cross = { i, y: e.clientY - rc.top }; draw(); };
   cv.addEventListener("pointermove", move); cv.addEventListener("pointerdown", move);
   cv.addEventListener("pointerleave", () => { cross = null; draw(); });
   const onResize = () => draw();
-  window.addEventListener("resize", onResize); window.addEventListener("deta-theme", onResize);
-  load(); draw();
-  if (!reduced()) timer = setInterval(tick, 650);
-  return () => { clearInterval(timer); window.removeEventListener("resize", onResize); window.removeEventListener("deta-theme", onResize); };
+  const onVis = () => { if (!document.hidden) refresh(); };
+  window.addEventListener("resize", onResize); window.addEventListener("deta-theme", onResize); document.addEventListener("visibilitychange", onVis);
+  load();
+  return () => { alive = false; stopTimers(); window.removeEventListener("resize", onResize); window.removeEventListener("deta-theme", onResize); document.removeEventListener("visibilitychange", onVis); };
 }
 
 /* ---------- Ticker kata motivasi ---------- */
@@ -1340,6 +1414,40 @@ function genScenario(seed) {
   return { bars: b.bars.slice(0, VIS + HID), type, title, reasons, zones, mod, signal: VIS - 1, answer: type === "reversal" || type === "gagal" ? -d : d };
 }
 
+/* Soal dari chart real: potongan acak dari candle emas/BTC beberapa hari terakhir. */
+const REAL_TF = [["M15", "15m"], ["H1", "1h"]];
+const realCache = {};
+async function realSource(sym, tfi) {
+  const key = sym + tfi[1], c = realCache[key];
+  if (c && Date.now() - c.at < 10 * 60 * 1000) return c.bars;
+  const bars = (await klines(MKT[sym].pair, tfi[1], 1000)).slice(0, -1); // buang candle yang belum close
+  realCache[key] = { at: Date.now(), bars };
+  return bars;
+}
+function realScenario(sym, tfName, src) {
+  const N = VIS + HID, rg = src.slice(-200).reduce((a, b) => a + (b[1] - b[2]), 0) / Math.min(200, src.length);
+  let w;
+  for (let t = 0; t < 40; t++) {
+    const s = Math.floor(Math.random() * (src.length - N));
+    w = src.slice(s, s + N);
+    if (Math.abs(w[N - 1][3] - w[VIS - 1][3]) > rg * 0.8) break;
+  }
+  const M = MKT[sym], e = ema(w, 20), up = w[N - 1][3] > w[VIS - 1][3], arah = up ? "naik" : "turun";
+  const emaUp = e[VIS - 1] > e[VIS - 11], above = w[VIS - 1][3] > e[VIS - 1];
+  const a = w.slice(VIS - 12, VIS), p = w.slice(VIS - 24, VIS - 12);
+  const hh = Math.max(...a.map((x) => x[1])) > Math.max(...p.map((x) => x[1])), hl = Math.min(...a.map((x) => x[2])) > Math.min(...p.map((x) => x[2]));
+  const struct = hh && hl ? "naik (puncak dan lembah makin tinggi)" : !hh && !hl ? "turun (puncak dan lembah makin rendah)" : "campuran atau sideways (belum jelas arahnya)";
+  const searah = emaUp === up;
+  const reasons = [
+    `Ini chart real ${M.label} (${sym === "XAU" ? "PAXG/USDT, mengikuti harga emas" : "BTC/USDT"}) timeframe ${tfName}, dari ${fmtTime(w[0][5])} sampai ${fmtTime(w[N - 1][5])}.`,
+    `Saat kamu memilih, EMA 20 sedang ${emaUp ? "naik" : "turun"} dan harga berada ${above ? "di atas" : "di bawah"} EMA. Struktur 24 candle terakhir: ${struct}.`,
+    searah ? `Kali ini harga bergerak searah EMA 20. Mengikuti arah tren besar biasanya memberi peluang lebih baik.`
+           : `Kali ini harga bergerak berlawanan dengan EMA 20. Di pasar real ini sering terjadi, misalnya karena berita atau tren yang mulai habis.`,
+    `Di chart real tidak ada setup yang selalu benar. Karena itu selalu tentukan stop loss dulu sebelum masuk.`,
+  ];
+  return { bars: w, zones: [], title: `Chart real: harga ${arah}`, reasons, mod: searah ? { id: "m2", name: "Modul 2: Membaca Chart" } : { id: "m8", name: "Modul 8: Manajemen Risiko" }, signal: undefined, answer: up ? 1 : -1, real: true, sym };
+}
+
 function mountDrill(root, opts) {
   opts = opts || {};
   const modHref = opts.modHref || ((id) => "#" + id);
@@ -1347,30 +1455,61 @@ function mountDrill(root, opts) {
   let why = root.querySelector("[data-k=why]");
   if (!why) { why = document.createElement("div"); why.setAttribute("data-k", "why"); msg.after(why); }
   why.className = "why"; why.hidden = true;
-  const KEY = "deta-drill";
+  const KEY = "deta-drill", MKEY = "deta-drill-mode";
   let S = { score: 0, played: 0, streak: 0, best: 0 };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
-  let sc, show = VIS, busy = false, revealed = false, roundSeed = Math.floor(Math.random() * 1e6) + 1, anim;
+  let P = { mode: "latihan", sym: "XAU" };
+  try { P = Object.assign(P, JSON.parse(localStorage.getItem(MKEY) || "{}")); } catch (e) {}
+  let sc, show = VIS, busy = false, revealed = false, roundSeed = Math.floor(Math.random() * 1e6) + 1, anim, req = 0, alive = true;
+  const q = (k) => root.querySelector(`[data-k=${k}]`);
   const stat = () => {
-    root.querySelector("[data-k=score]").textContent = S.score;
-    root.querySelector("[data-k=acc]").textContent = S.played ? Math.round((S.score / S.played) * 100) + "%" : "–";
-    root.querySelector("[data-k=streak]").textContent = S.streak;
-    root.querySelector("[data-k=best]").textContent = S.best;
+    q("score").textContent = S.score;
+    q("acc").textContent = S.played ? Math.round((S.score / S.played) * 100) + "%" : "–";
+    q("streak").textContent = S.streak;
+    q("best").textContent = S.best;
   };
-  const draw = () => paint(cv, sc.bars, { slots: VIS + HID, show, ema: 20, hiddenFrom: show < VIS + HID ? VIS : undefined, lastLine: true, zones: revealed ? sc.zones : [], mark: revealed ? sc.signal : undefined });
+  const draw = () => { if (sc) paint(cv, sc.bars, { slots: VIS + HID, show, ema: 20, hiddenFrom: show < VIS + HID ? VIS : undefined, lastLine: true, zones: revealed ? sc.zones : [], mark: revealed ? sc.signal : undefined }); };
   const btns = () => root.querySelectorAll("[data-pick]");
-  const round = () => {
-    do { roundSeed = (roundSeed * 7 + 13) % 999983 || 1; sc = genScenario(roundSeed); }
-    while (Math.sign(sc.bars[VIS + HID - 1][3] - sc.bars[VIS - 1][3]) !== sc.answer);
+  const syncUi = () => {
+    root.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === P.mode ? "true" : "false"));
+    root.querySelectorAll("[data-k=symseg] [data-sym]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.sym === P.sym ? "true" : "false"));
+    const ss = q("symseg"); if (ss) ss.hidden = P.mode !== "real";
+    const src = q("src"); if (src) src.textContent = P.mode === "real" ? "Data: Binance, " + (P.sym === "XAU" ? "PAXG/USDT ≈ emas" : "BTC/USDT") : "Skenario buatan dengan penjelasan lengkap";
+  };
+  const save = () => { try { localStorage.setItem(MKEY, JSON.stringify(P)); } catch (e) {} };
+  const ready = () => {
     show = VIS; busy = false; revealed = false; why.hidden = true; draw();
     const e = ema(sc.bars, 20), trend = e[VIS - 1] > e[VIS - 11] ? "naik" : "turun";
-    msg.innerHTML = `Petunjuk: EMA 20 sedang <b>${trend}</b>. Perhatikan juga candle terakhir dan di area mana harga berada. Ke mana harga bergerak dalam ${HID} candle berikutnya?`;
+    msg.innerHTML = `${sc.real ? "<b>Chart real.</b> " : ""}Petunjuk: EMA 20 sedang <b>${trend}</b>. Perhatikan juga candle terakhir dan di area mana harga berada. Ke mana harga bergerak dalam ${HID} candle berikutnya?`;
     msg.className = "drill-msg";
     btns().forEach((b) => (b.disabled = false));
     root.querySelector("[data-next]").hidden = true;
   };
+  const roundLatihan = () => {
+    do { roundSeed = (roundSeed * 7 + 13) % 999983 || 1; sc = genScenario(roundSeed); }
+    while (Math.sign(sc.bars[VIS + HID - 1][3] - sc.bars[VIS - 1][3]) !== sc.answer);
+    ready();
+  };
+  const round = async () => {
+    clearInterval(anim); const id = ++req;
+    if (P.mode !== "real") { roundLatihan(); return; }
+    busy = true; btns().forEach((b) => (b.disabled = true)); why.hidden = true; root.querySelector("[data-next]").hidden = true;
+    msg.className = "drill-msg"; msg.textContent = "Memuat chart real…";
+    const tfi = REAL_TF[Math.floor(Math.random() * REAL_TF.length)];
+    try {
+      const src = await realSource(P.sym, tfi);
+      if (id !== req || !alive) return;
+      if (src.length < VIS + HID + 10) throw new Error("data kurang");
+      sc = realScenario(P.sym, tfi[0], src); ready();
+    } catch (e) {
+      if (id !== req || !alive) return;
+      P.mode = "latihan"; syncUi(); roundLatihan();
+      msg.innerHTML = `Chart real belum bisa dimuat (koneksi atau sumber data sedang bermasalah), jadi kita pakai soal latihan dulu. ` + msg.innerHTML;
+    }
+  };
+  const fmtMove = (m) => !sc.real || sc.sym === "XAU" ? `${Math.abs(m * 10).toFixed(0)} pip` : `$${Math.abs(m).toLocaleString("id-ID", { maximumFractionDigits: 0 })}`;
   const pick = (dir) => {
-    if (busy) return; busy = true; btns().forEach((b) => (b.disabled = true));
+    if (busy || !sc) return; busy = true; btns().forEach((b) => (b.disabled = true));
     const entry = sc.bars[VIS - 1][3];
     const finish = () => {
       revealed = true; draw();
@@ -1378,9 +1517,9 @@ function mountDrill(root, opts) {
       S.played++; if (win) { S.score++; S.streak++; S.best = Math.max(S.best, S.streak); } else S.streak = 0;
       try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
       stat();
-      const pips = Math.abs(move * 10).toFixed(0), arah = move > 0 ? "naik" : "turun";
+      const jarak = fmtMove(move), arah = move > 0 ? "naik" : "turun";
       msg.className = "drill-msg " + (win ? "win" : "lose");
-      msg.innerHTML = win ? `Tepat! Harga ${arah} ${pips} pip, searah posisimu.` : `Belum tepat. Harga ${arah} ${pips} pip, berlawanan dengan posisimu.`;
+      msg.innerHTML = win ? `Tepat! Harga ${arah} ${jarak}, searah posisimu.` : `Belum tepat. Harga ${arah} ${jarak}, berlawanan dengan posisimu.`;
       why.innerHTML = `<div class="why-head"><span class="eyebrow">Kenapa harga ${arah}?</span><b>${sc.title}</b></div><ol>${sc.reasons.map((t) => `<li>${t}</li>`).join("")}</ol><a class="why-link" href="${modHref(sc.mod.id)}">Pelajari lagi di ${sc.mod.name} →</a>`;
       why.hidden = false;
       root.querySelector("[data-next]").hidden = false;
@@ -1389,12 +1528,14 @@ function mountDrill(root, opts) {
     anim = setInterval(() => { show++; draw(); if (show >= VIS + HID) { clearInterval(anim); finish(); } }, 110);
   };
   btns().forEach((b) => b.addEventListener("click", () => pick(b.dataset.pick)));
+  root.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => { if (P.mode === b.dataset.mode) return; P.mode = b.dataset.mode; save(); syncUi(); round(); }));
+  root.querySelectorAll("[data-k=symseg] [data-sym]").forEach((b) => b.addEventListener("click", () => { if (P.sym === b.dataset.sym) return; P.sym = b.dataset.sym; save(); syncUi(); round(); }));
   root.querySelector("[data-next]").addEventListener("click", round);
   root.querySelector("[data-reset]").addEventListener("click", () => { S = { score: 0, played: 0, streak: 0, best: 0 }; try { localStorage.removeItem(KEY); } catch (e) {} stat(); });
   const onResize = () => draw();
   window.addEventListener("resize", onResize); window.addEventListener("deta-theme", onResize);
-  stat(); round();
-  return () => { clearInterval(anim); window.removeEventListener("resize", onResize); window.removeEventListener("deta-theme", onResize); };
+  stat(); syncUi(); round();
+  return () => { alive = false; clearInterval(anim); window.removeEventListener("resize", onResize); window.removeEventListener("deta-theme", onResize); };
 }
 
 /* ---------- Pencarian cepat (Ctrl+K) ---------- */
@@ -1447,7 +1588,7 @@ function cleanup(){CLEAN.forEach(f=>{try{f&&f()}catch(e){}});CLEAN=[];}
 mountTicker(document.getElementById('ticker'));
 mountSpotlight();
 mountReadBar(document.getElementById('readbar'));
-const PAL=mountPalette(ORDER.flatMap(id=>{const m=MODS[id];return m.lessons.map((l,i)=>({t:l.t,s:'Modul '+m.n+' · '+m.title,k:l.b.replace(/<[^>]+>/g,' ').slice(0,400),href:'#'+lid(id,i)})).concat([{t:'Kuis Modul '+m.n,s:m.title,href:'#'+id+'-kuis'}]);}).concat([{t:'Arena latihan: tebak arah',s:'Beranda',k:'latihan buy sell game',href:'#arena'}]).concat(LEVELS.map(L=>({t:L.school,s:L.n+' · '+L.name,k:'level kelas sertifikat lencana '+L.slug,href:'#'+L.slug}))),h=>{location.hash=h;});
+const PAL=mountPalette(ORDER.flatMap(id=>{const m=MODS[id];return m.lessons.map((l,i)=>({t:l.t,s:'Modul '+m.n+' · '+m.title,k:l.b.replace(/<[^>]+>/g,' ').slice(0,400),href:'#'+lid(id,i)})).concat([{t:'Kuis Modul '+m.n,s:m.title,href:'#'+id+'-kuis'}]);}).concat([{t:'Arena latihan: tebak arah',s:'Beranda',k:'latihan buy sell game chart real emas bitcoin btc',href:'#arena'}]).concat(LEVELS.map(L=>({t:L.school,s:L.n+' · '+L.name,k:'level kelas sertifikat lencana '+L.slug,href:'#'+L.slug}))),h=>{location.hash=h;});
 document.getElementById('searchBtn').onclick=()=>PAL.open();
 
 
@@ -1470,7 +1611,7 @@ syarat:`<h2 id="infoTitle">Syarat penggunaan</h2>
 <h3>Sertifikat</h3><p>Sertifikat kelulusan menunjukkan bahwa kamu telah menyelesaikan materi dan kuis di Deta Academy. Sertifikat ini bukan lisensi atau izin profesi.</p>
 <h3>Perubahan</h3><p>Kami dapat memperbarui materi dan syarat ini sewaktu-waktu. Versi terbaru selalu tersedia di halaman ini.</p>`,
 privasi:`<h2 id="infoTitle">Kebijakan privasi</h2>
-<h3>Data yang disimpan</h3><p>Deta Academy tidak meminta pendaftaran akun. Progres belajar, nilai kuis, skor arena latihan, pilihan tema, dan nama yang kamu tulis di sertifikat hanya disimpan di browser perangkatmu (local storage).</p>
+<h3>Data yang disimpan</h3><p>Deta Academy tidak meminta pendaftaran akun. Progres belajar, nilai kuis, skor arena latihan, pilihan tema, dan nama yang kamu tulis di sertifikat hanya disimpan di browser perangkatmu (local storage).</p><h3>Data harga di chart</h3><p>Chart di beranda dan mode Chart real di arena latihan mengambil harga dari data pasar publik Binance (PAXG/USDT untuk emas, BTC/USDT untuk Bitcoin). Browsermu menghubungi server Binance secara langsung, jadi alamat IP-mu terlihat oleh Binance seperti saat membuka situs biasa. Harga PAXG mengikuti emas tapi bisa sedikit berbeda dari harga XAUUSD di broker. Semua chart hanya untuk belajar, bukan sinyal trading.</p>
 <h3>Data yang tidak kami kumpulkan</h3><p>Data tersebut tidak dikirim ke server kami dan tidak kami bagikan kepada pihak lain.</p>
 <h3>Menghapus data</h3><p>Kamu bisa menghapus semua data ini kapan saja dengan menghapus data situs (cookies dan site data) untuk academy.detaexpert.com di pengaturan browser.</p>
 <h3>Kontak</h3><p>PT. Deta Expert Solution, bagian dari Deha Group.</p>`
